@@ -1,18 +1,5 @@
 
 services:
-  app:
-    build: .
-    container_name: discord-checker-app-dev
-    depends_on:
-       - postgres
-    env_file:
-      - .env.dev
-    environment:
-      SPRING_PROFILES_ACTIVE: dev
-      DB_HOST: postgres
-    ports:
-      - "8080:8080"
-
   postgres:
     image: postgres:16
     container_name: discord-checker-db-dev

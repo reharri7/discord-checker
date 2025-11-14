@@ -52,20 +52,25 @@ Notes:
 - Compose files also set `SPRING_PROFILES_ACTIVE`, which overrides the env file.
 - This repo’s `.gitignore` ignores `.env` files by default; you can commit an `.env.example` only.
 
-## Local Development (Docker Compose)
-Prereqs: Docker and Docker Compose.
+## Local Development (IntelliJ + Dockerized DB)
+Prereqs: Docker and Docker Compose for the database; Java 21 + Maven for the app.
 
-1. Copy the environment template into `.env.dev` and fill in safe dev values.
-2. Start the stack:
+1. Copy the environment template into `.env.dev` and fill in safe dev values. Do not export this file into your shell; it is used only by Docker Compose for Postgres.
+2. Start only the database using Docker Compose:
    ```bash
-   docker compose -f docker-compose.dev.yml up --build
+   docker compose -f docker-compose.dev.yml up
    ```
-3. The app will be available at `http://localhost:8080`. Postgres is exposed on `localhost:5432`.
-4. Flyway applies database migrations automatically on startup.
+   - Postgres will be available on `localhost:5432` with credentials from `.env.dev`.
+   - Data persists in the named Docker volume `postgres_dev_data`.
+3. In IntelliJ IDEA:
+   - Create a Spring Boot Run Configuration for `DiscordCheckerApplication`.
+   - Set Active profile: `dev` (VM option: `-Dspring.profiles.active=dev` or env var `SPRING_PROFILES_ACTIVE=dev`).
+   - Ensure you DO NOT set `DB_HOST` in your run configuration environment. The dev profile defaults to `localhost`.
+4. Run the app from IntelliJ. Flyway will apply migrations on startup against the Dockerized database.
 
-To stop and remove containers/volumes (data will be removed if volumes aren’t named):
+To stop the database and remove containers/volumes:
 ```bash
-docker compose -f docker-compose.dev.yml down
+ docker compose -f docker-compose.dev.yml down
 ```
 
 ## Production (Docker Compose)
